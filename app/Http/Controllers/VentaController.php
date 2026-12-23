@@ -121,10 +121,22 @@ class VentaController extends Controller
         $cuis = Cuis::obtenerCuis(); 
         $evento = Evento::where('estado', 'Abierto')->first();            
         $empresa = Empresa::first();
-        $agencia = Agencia::where('empresa_id',$empresa->id)->first();   //ojo
+        $agencia = Agencia::where('id', session('agencia_id'))
+                  ->where('empresa_id', $empresa->id)
+                  ->where('estado', 'A')
+                  ->first();
+
+        if (is_null($agencia)) {
+            return redirect('/venta')->with('toast_error', 'No se encontró la sucursal activa de la sesión. Vuelva a elegir su ubicación.');
+        }
+
         $puntoVenta = PuntoVenta::where('id', session('punto_venta_id'))
                         ->where('agencia_id', $agencia->id)
                         ->first();
+        if (is_null($puntoVenta)) {
+            return redirect('/venta')->with('toast_error', 'No se encontró el punto de venta activo de la sesión. Vuelva a elegir su ubicación.');
+        } 
+                               
         $leyenda = Leyenda::where('cuis_id',$cuis->id)
                             ->inRandomOrder()
                             ->first();
@@ -325,7 +337,7 @@ class VentaController extends Controller
                     $factura->municipio = $agencia->municipio;
                     $factura->telefono = $agencia->telefono;
                     $factura->numeroFactura = $cantFactura+1; 
-                        
+                    
                     $cuf =  Factura::generarCUF($empresa->nit,      //$nit
                                                 $agencia->codigo,   //$sucursal [0=Casa Matriz; 1=Sucursal 1,..etc.]
                                                 $fecha_emision,     //$fecha
@@ -334,7 +346,7 @@ class VentaController extends Controller
                                                 1, //$tipo_factura [1=Doc Cred Fiscal; 2=Doc Sin Cred Fiscal; 3=Doc Ajuste]
                                                 1,    //$tipo_documento_sector [1=Fac Compra Venta,...,24=Nota Credito Debito]
                                                 $cantFactura+1,     //$nro_factura
-                                                0                  //$pos
+                                                $puntoVenta->codigo    //$pos
                                                 );
                     $factura->cufd = $cufd->codigo_cufd;
                     $factura->cuf = $cuf.$cufd->codigo_control;
