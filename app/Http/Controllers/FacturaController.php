@@ -163,6 +163,7 @@ class FacturaController extends Controller
         $fecha_envio = $fecha_envio.'.'.str_pad(now('America/La_Paz')->milli, 3, '0', STR_PAD_LEFT);        
         $fecha_emision = Factura::deFechaNumero($fecha_envio);
         $factura->fechaEmision = $fecha_envio;
+        $codigoPuntoVenta = PuntoVenta::where('estado','A')->first();
         $cuf =  Factura::generarCUF($factura->nitEmisor,      //$nit
                                     $factura->codigoSucursal,   //$sucursal [0=Casa Matriz; 1=Sucursal 1,..etc.]
                                     $fecha_emision,     //$fecha
@@ -171,7 +172,7 @@ class FacturaController extends Controller
                                     1, //$tipo_factura [1=Doc Cred Fiscal; 2=Doc Sin Cred Fiscal; 3=Doc Ajuste]
                                     1,    //$tipo_documento_sector [1=Fac Compra Venta,...,24=Nota Credito Debito]
                                     $factura->numeroFactura,     //$nro_factura
-                                    0                  //$pos
+                                    $codigoPuntoVenta->codigo    //$pos
                                     );
         $factura->cuf = $cuf.$cufd->codigo_control;
         $factura->cufd = $cufd->codigo_cufd;

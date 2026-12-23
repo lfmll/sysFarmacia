@@ -382,7 +382,7 @@ class VentaController extends Controller
                         $detalle_factura->cantidad = $dcantidad[$j];
                         $detalle_factura->unidadMedida = $producto->codigo_clasificador;
                         $detalle_factura->precioUnitario = $dprecio[$j];
-                        $detalle_factura->montoDescuento = $ddescuento[$j];   //ojo
+                        $detalle_factura->montoDescuento = number_format((float)$ddescuento[$j], 2, '.', '');
                         $detalle_factura->subTotal = $dsubtotal[$j];                      
                         $detalle_factura->numeroSerie = null;
                         $detalle_factura->numeroImei = null;

@@ -290,7 +290,7 @@ class Factura extends Model
             'factura_id' => $idfactura,
             'respuesta'  => json_encode($respuesta, JSON_UNESCAPED_UNICODE),
         ]);
-        if ($respuesta->codigoEstado == 908)
+        if (($respuesta->codigoEstado ?? null) == 908)
         {
             //Cambiar Estado, actualizar factura
             $factura = Factura::find($idfactura);
