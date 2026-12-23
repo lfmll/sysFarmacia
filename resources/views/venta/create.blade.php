@@ -740,7 +740,7 @@
         
         document.getElementById('eSubTotal').value = subTotales.toFixed(2);
         document.getElementById('eTotal').value = totales.toFixed(2);
-        document.getElementById('eMontoPagar').value = montoPagar;
+        document.getElementById('eMontoPagar').value = totales.toFixed(2);
         document.getElementById('eTotalIVA').value = totales.toFixed(2);
     }
 

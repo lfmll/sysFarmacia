@@ -290,7 +290,7 @@ class Factura extends Model
             'factura_id' => $idfactura,
             'respuesta'  => json_encode($respuesta, JSON_UNESCAPED_UNICODE),
         ]);
-        if ($respuesta->mensajesList->codigo == 908)
+        if ($respuesta->codigoEstado == 908)
         {
             //Cambiar Estado, actualizar factura
             $factura = Factura::find($idfactura);
@@ -330,7 +330,7 @@ class Factura extends Model
         $responseFacturacionSOAP = $clienteSoap->reversionAnulacionFactura($parametrosFactura);
         $factura = Factura::find($idfactura);
         $msjError = "";
-        if ($responseFacturacionSOAP->RespuestaServicioFacturacion->transaccion == "ture") {
+        if ($responseFacturacionSOAP->RespuestaServicioFacturacion->transaccion == "true") {
             $factura->fill([
                 'estado' => "VALIDADA"
             ]);

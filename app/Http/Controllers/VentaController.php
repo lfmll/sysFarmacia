@@ -160,7 +160,8 @@ class VentaController extends Controller
             $dcantidad = $request->get('dcantidad');
             $dprecio = $request->get('dprecio');
             $dlote = $request->get('dcodigo');
-            $dsubtotal = $request->get('dsubtotal');                    
+            $dsubtotal = $request->get('dsubtotal');
+            $ddescuento = $request->get('ddescuento');                
             
             $n = count($dcantidad);
             
@@ -218,7 +219,7 @@ class VentaController extends Controller
             $factura->codigoMoneda = 1; 
             $factura->tipoCambio = 1;
             $factura->montoTotalMoneda = $request->eTotal;
-            $factura->montoGiftCard = $request->ppago_giftcard;
+            $factura->montoGiftCard = 0;
             $factura->descuentoAdicional = $request->eDescuento;
             $factura->codigoExcepcion = null;
             $factura->cafc = null;
@@ -247,8 +248,8 @@ class VentaController extends Controller
                 $detalle_factura->cantidad = $dcantidad[$j];
                 $detalle_factura->unidadMedida = $producto->codigo_clasificador;
                 $detalle_factura->precioUnitario = $dprecio[$j];
-                $detalle_factura->montoDescuento = 0;   //ojo
-                $detalle_factura->subTotal = $dsubtotal;
+                $detalle_factura->montoDescuento = number_format((float)$ddescuento[$j], 2, '.', '');   
+                $detalle_factura->subTotal = $dsubtotal[$j];
                 $detalle_factura->numeroSerie = null;
                 $detalle_factura->numeroImei = null;
                 $detalle_factura->factura_id = $factura->id;
@@ -280,7 +281,7 @@ class VentaController extends Controller
                     // $venta->metodo_pago_id = $request->forma_pago;
                     $venta->monto_pagar = $request->ppago_efectivo;
                     $venta->cambio_venta = $request->cambio;
-                    $venta->monto_giftcard = $request->ppago_giftcard;
+                    $venta->monto_giftcard = 0;
                     $venta->user_id = $usuario->id; // Asignar el usuario que realiza la venta
                     $venta->cliente_id = $request->cid; // Asignar el cliente de la venta
                     $venta->save();
@@ -288,7 +289,8 @@ class VentaController extends Controller
                     $dcantidad = $request->get('dcantidad');
                     $dprecio = $request->get('dprecio');
                     $dlote = $request->get('dcodigo');
-                    $dsubtotal = $request->get('dsubtotal');             
+                    $dsubtotal = $request->get('dsubtotal');
+                    $ddescuento = $request->get('ddescuento');
                     $n = count($dcantidad);
                     
                     for ($i=0; $i < $n; $i++) { 
@@ -356,7 +358,7 @@ class VentaController extends Controller
                     $factura->codigoMoneda = 1; 
                     $factura->tipoCambio = 1;
                     $factura->montoTotalMoneda = $request->eTotal;
-                    $factura->montoGiftCard = $request->ppago_giftcard;
+                    $factura->montoGiftCard = 0;
                     $factura->descuentoAdicional = $request->eDescuento;
                     $factura->codigoExcepcion = null;
                     $factura->cafc = null;
@@ -380,8 +382,8 @@ class VentaController extends Controller
                         $detalle_factura->cantidad = $dcantidad[$j];
                         $detalle_factura->unidadMedida = $producto->codigo_clasificador;
                         $detalle_factura->precioUnitario = $dprecio[$j];
-                        $detalle_factura->montoDescuento = 0;   //ojo
-                        $detalle_factura->subTotal = $dsubtotal;                      
+                        $detalle_factura->montoDescuento = $ddescuento[$j];   //ojo
+                        $detalle_factura->subTotal = $dsubtotal[$j];                      
                         $detalle_factura->numeroSerie = null;
                         $detalle_factura->numeroImei = null;
                         $detalle_factura->factura_id = $factura->id;
