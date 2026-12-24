@@ -19,9 +19,8 @@ class ControlAccesoArqueoMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        $apertura=Caja::apertura();   
         
-        if ($apertura==0) {                    
+        if (!Caja::apertura()->exists()) {                    
             return redirect('caja/create')->with('warning','Por favor Realizar apertura de Caja');
         } 
         return $next($request);     

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class Caja extends Model
 {
@@ -29,7 +30,11 @@ class Caja extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function scopeApertura(){
-        return $apertura=DB::table('cajas')->whereDate('fecha', DB::raw('CURDATE()'))->count();     
+    public function scopeApertura($consulta){
+        return $consulta->where('user_id', Auth::id())
+                    ->where('agencia_id', session('agencia_id'))
+                    ->where('punto_venta_id', session('punto_venta_id'))
+                    ->whereDate('fecha', Carbon::now('America/La_Paz')->toDateString())
+                    ->where('estado', 'A');
     }    
 }   

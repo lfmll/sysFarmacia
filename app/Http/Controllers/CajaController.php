@@ -179,7 +179,10 @@ class CajaController extends Controller
      */
     public function edit($id)
     {                
-        $caja=Caja::all()->last();
+        $caja = Caja::apertura()->first();
+        if (is_null($caja)) {
+            return redirect('/caja')->with('toast_error', 'No hay una caja abierta para su punto de venta.');
+        }
         $fecha = Carbon::now('America/La_Paz')->toDateString();       
         $horai=date('00:00:00');
         $horaf=date('23:59:59');  
@@ -213,7 +216,10 @@ class CajaController extends Controller
      */
     public function update(Request $request, Caja $caja)
     {
-        $caja=Caja::all()->last();
+        $caja = Caja::apertura()->first();
+        if (is_null($caja)) {
+            return redirect('/caja')->with('toast_error', 'No hay una caja abierta para su punto de venta.');
+        }
         $hora_fin = Carbon::now('America/La_Paz')->format('H:i');
         
         $caja->b200=$request->b200;
@@ -233,10 +239,7 @@ class CajaController extends Controller
         $caja->ganancias=$request->ganancias;
         $caja->total=$request->total;
         $caja->estado='C'; //Cerrada
-        $ultimoArqueo = Caja::all()->last();
-        if ($ultimoArqueo -> fecha == $caja->fecha && $ultimoArqueo -> hora_fin <> null) {
-            return redirect('/caja')->with('errors','Ya se realizó el Arqueo de Caja');    
-        } elseif ($caja -> save()) {
+        if ($caja->save()) {
             Alert::warning('Warning','Una vez completado el cierre no se podrá modificar');
             // Registrar en Bitacora
             BitacoraHelper::registrar('Arqueo de Caja', 'Arqueo de Caja realizado por el usuario: ' . Auth::user()->name, 'Caja');
