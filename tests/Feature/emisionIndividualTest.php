@@ -68,10 +68,9 @@ class emisionIndividualTest extends TestCase
         $agencia = Agencia::where('codigo',0)->first();
         $puntoVenta = PuntoVenta::where('codigo',1)->first();
         $cuis = $this->cuisVigente($puntoVenta->codigo);
-        $cufd = Cufd::where('estado','A')
-                    ->where('cuis_id',$cuis->id)
-                    ->first();
-
+        $cufd = Cufd::obtenerCufd();
+        $this->assertNotNull($cufd, "No hay CUFD vigente para el punto de venta {$puntoVenta->codigo}. Renuévelo con la etapa III.");
+        
         $ajuste = Ajuste::first();
         $token = $ajuste->token;
         $wsdlFacturacion = $ajuste->wsdl."/ServicioFacturacionCompraVenta?wsdl";
