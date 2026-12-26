@@ -30,7 +30,7 @@ class emisionIndiviDocAjusteTest extends TestCase
      */
     public function testEmisionIndividual3()
     {
-       // codigoAmbiente = 2
+        // codigoAmbiente = 2
         // codigoEmision = 1
         // archivo = su cadena de archivo
         // codigoSistema = su código de sistema
@@ -48,10 +48,15 @@ class emisionIndiviDocAjusteTest extends TestCase
         $empresa = Empresa::first();
         $agencia = Agencia::where('codigo',0)->first();
         $puntoVenta = PuntoVenta::where('codigo',1)->first();
-        $cuis = Cuis::where('codigo_cuis',"5E20BB5C")->first();
-        $cufd = Cufd::where('estado','A')
-                    ->where('cuis_id',$cuis->id)
-                    ->first();
+        session([
+            'agencia_id' => $agencia->id,
+            'punto_venta_id' => $puntoVenta->id,
+        ]);
+        $cuis = Cuis::obtenerCuis();
+        $this->assertNotNull($cuis, 'No hay CUIS vigente para el punto de venta 1');
+        $cufd = Cufd::obtenerCufd();
+        $this->assertNotNull($cufd, 'No hay CUFD vigente para el punto de venta 1');
+        
         $ajuste = Ajuste::first();
         $token = $ajuste->token;
         $wdslNotaAjuste = $ajuste->wsdl."/ServicioFacturacionDocumentoAjuste?wsdl";
@@ -70,24 +75,22 @@ class emisionIndiviDocAjusteTest extends TestCase
         $errores = [];
         if ($clienteNotaAjuste->verificarComunicacion()->return->transaccion == "true") {
             foreach ($facturas as $factura) {
-                $usuario = User::where('name','Luis Fernando')->first();
+                $usuario = User::first();
+                $this->assertNotNull($usuario, 'No hay usuarios registrados');  
                 //Montos Nota de Ajuste
-                $montoTotalDevuelto = $factura->montoTotal * 0.10; //10% del total factura
-                $montoDescuentoCreditoDebito = $montoTotalDevuelto * 0.50; //50% del total devuelto
-                $montoEfectivoCreditoDebito = number_format($montoTotalDevuelto*0.13, 2, '.', '');
+                $montoTotalDevuelto = round($factura->montoTotal, 2); //10% del total factura
+                $montoDescuentoCreditoDebito = 0;   //$montoTotalDevuelto * 0.50; //50% del total devuelto
+                $montoEfectivoCreditoDebito = round($montoTotalDevuelto*0.13, 2);
 
-                $leyenda = Leyenda::where('cuis_id',$cuis->id)
-                            ->inRandomOrder()
-                            ->first();
+                $leyenda = Leyenda::inRandomOrder()->first();
+
                 $DocSector = Parametro::join('tipo_parametros','tipo_parametros.id','=','parametros.tipo_parametro_id')
                             ->where('tipo_parametros.nombre','TIPO DOCUMENTO SECTOR')
                             ->where('parametros.descripcion','NOTA DE CRÉDITO-DÉBITO')
-                            ->where('cuis_id',$cuis->id)
                             ->first();
                 $tipoFactura = Parametro::join('tipo_parametros','tipo_parametros.id','=','parametros.tipo_parametro_id')
                             ->where('tipo_parametros.nombre','TIPO DOCUMENTO FACTURA')
                             ->where('parametros.descripcion','DOCUMENTO DE AJUSTE')
-                            ->where('cuis_id',$cuis->id)
                             ->first();
                             $cantNotaAjustes = NotaAjuste::count();
                 //Crear Nota de Ajuste
@@ -147,7 +150,7 @@ class emisionIndiviDocAjusteTest extends TestCase
                     $detalleNotaAjuste2->cantidad = $detalle->cantidad;                       
                     $detalleNotaAjuste2->precioUnitario = $detalle->precioUnitario;
                     $detalleNotaAjuste2->montoDescuento = $detalle->montoDescuento;
-                    $detalleNotaAjuste2->subTotal = $montoTotalDevuelto;
+                    $detalleNotaAjuste2->subTotal = $detalle->subTotal;
                     $detalleNotaAjuste2->codigoDetalleTransaccion = 2; //2: Devuelto
                     $detalleNotaAjuste2->nota_ajuste_id = $notaAjuste->id;
                     $detalleNotaAjuste2->save();
@@ -164,8 +167,7 @@ class emisionIndiviDocAjusteTest extends TestCase
                     }
                     $gzipFilePath = $path . $gzipFileName;
                     $gzdata = gzencode($xml, 9);
-                    // $contenido64 = base64_encode($gzdata);
-                    // dd($contenido64);
+                    // $contenido64 = base64_encode($gzdata);                  
                     file_put_contents($gzipFilePath, $gzdata);
                     
                     $hashArchivo = hash_file('sha256', $gzipFilePath);
@@ -201,7 +203,7 @@ class emisionIndiviDocAjusteTest extends TestCase
                     }                    
                 } else {
                     $errores[] = $msjError;
-                    $this->fail("Error de validación XML: {$msjError}");
+                    $this->fail("Error de validación XML: " . print_r($msjError, true));
                 }
             }                                        
         } else {
