@@ -69,6 +69,7 @@ class emisionIndiviDocAjusteTest extends TestCase
                         ->whereNull('nota_ajustes.id')
                         ->where('facturas.estado', 'VALIDADA')
                         ->whereNotNull('facturas.codigoRecepcion')
+                        ->where('facturas.codigoPuntoVenta', $puntoVenta->codigo)
                         ->select('facturas.*', 'facturas.id as factura_id')
                         ->limit(125)
                         ->get();
@@ -240,7 +241,7 @@ class emisionIndiviDocAjusteTest extends TestCase
         $cuis = Cuis::obtenerCuis();
         $this->assertNotNull($cuis, 'No hay CUIS vigente para el punto de venta 0');
         $cufd = Cufd::obtenerCufd();
-        $this->assertNotNull($cufd, 'No hay CUFD vigente para el punto de venta 1');
+        $this->assertNotNull($cufd, 'No hay CUFD vigente para el punto de venta 0');
         
         $ajuste = Ajuste::first();
         $token = $ajuste->token;
@@ -254,6 +255,7 @@ class emisionIndiviDocAjusteTest extends TestCase
                         ->whereNull('nota_ajustes.id')
                         ->where('facturas.estado', 'VALIDADA')
                         ->whereNotNull('facturas.codigoRecepcion')
+                        ->where('facturas.codigoPuntoVenta', $puntoVenta->codigo)
                         ->select('facturas.*', 'facturas.id as factura_id')
                         ->limit(125)
                         ->get();
