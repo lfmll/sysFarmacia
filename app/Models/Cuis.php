@@ -51,7 +51,7 @@ class Cuis extends Model
 
     public static function obtenerCuis()
     {
-        $fechaActual = Carbon::now('America/La_Paz')->toDatetimeString();
+        $fechaActual = Carbon::now()->toDatetimeString();
         $cuis =  Cuis::where('estado','A')
                     ->where('agencia_id',session('agencia_id'))
                     ->where('punto_venta_id',session('punto_venta_id'))
@@ -83,7 +83,7 @@ class Cuis extends Model
             $ultimoCuis = Cuis::where('agencia_id', $agencia->id)
                             ->where('punto_venta_id', $puntoVenta->id)
                             ->where('estado', 'A')
-                            ->where('fecha_vigencia', '>', Carbon::now('America/La_Paz')->toDatetimeString())
+                            ->where('fecha_vigencia', '>', Carbon::now()->toDatetimeString())
                             ->orderBy('created_at', 'desc')
                             ->first();            
             if ($responseCuis->RespuestaCuis->transaccion == true) {

@@ -37,7 +37,7 @@ class Cufd extends Model
     
     public static function obtenerCufd()
     {
-        $fechaActual = Carbon::now('America/La_Paz')->toDatetimeString();
+        $fechaActual = Carbon::now()->toDatetimeString();
         $cuis = Cuis::obtenerCuis();
         $cufd = null;
         if (!is_null($cuis)) {

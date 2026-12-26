@@ -70,7 +70,7 @@ class emisionIndividualTest extends TestCase
         $cuis = $this->cuisVigente($puntoVenta->codigo);
         $cufd = Cufd::obtenerCufd();
         $this->assertNotNull($cufd, "No hay CUFD vigente para el punto de venta {$puntoVenta->codigo}. Renuévelo con la etapa III.");
-        
+
         $ajuste = Ajuste::first();
         $token = $ajuste->token;
         $wsdlFacturacion = $ajuste->wsdl."/ServicioFacturacionCompraVenta?wsdl";
@@ -294,13 +294,9 @@ class emisionIndividualTest extends TestCase
         $empresa = Empresa::first();
         $agencia = Agencia::where('codigo',0)->first();
         $puntoVenta = PuntoVenta::where('codigo',0)->first();
-        $cuis = Cuis::where('codigo_cuis',"718E252F")
-                    ->where('agencia_id',$agencia->id)
-                    ->where('punto_venta_id',$puntoVenta->id)
-                    ->first();
-        $cufd = Cufd::where('estado','A')
-                    ->where('cuis_id',$cuis->id)
-                    ->first();
+        $cuis = $this->cuisVigente($puntoVenta->codigo);
+        $cufd = Cufd::obtenerCufd();
+        $this->assertNotNull($cufd, "No hay CUFD vigente para el punto de venta {$puntoVenta->codigo}. Renuévelo con la etapa III.");
 
         $ajuste = Ajuste::first();
         $token = $ajuste->token;
@@ -316,7 +312,6 @@ class emisionIndividualTest extends TestCase
             for ($i=0; $i < 125; $i++) { 
                 $cantMedicamento = Medicamento::count()+1;
                 $codigoSin = Catalogo::where('codigo_actividad','477310')
-                        ->where('cuis_id',$cuis->id)
                         ->inRandomOrder()
                         ->value('codigo_producto');
                     $this->assertNotNull($codigoSin, "No hay productos SIN para la actividad 477310 con cuis_id {$cuis->id}");
