@@ -75,6 +75,7 @@ class SincronizacionCatalogos extends TestCase
                         $clienteSincronizacion, $parametros, $this->sincronizacionDe($cuis, $empresa)->id),
                     'actividad_documento' => ActividadDocumento::soapActividadDocumento($clienteSincronizacion, $parametros, $cuis->id),
                     'leyendas' => Leyenda::soapLeyenda($clienteSincronizacion, $parametros, $cuis->id),
+                    'productos_servicios' => Catalogo::soapCatalogo($clienteSincronizacion, $parametros, $cuis->id),
                 };
 
                 if (!$correcto) {
@@ -128,9 +129,8 @@ class SincronizacionCatalogos extends TestCase
         $errores = [];
         for ($i = 0; $i < self::ITERACIONES; $i++) {
             try {
-                $respuesta = $clienteSincronizacion->$metodoSoap($parametros)->RespuestaListaParametricas;
-                if (!$respuesta->transaccion) {
-                    $errores[] = "Iteración $i: " . json_encode($respuesta->mensajesList ?? null);
+                if (!Parametro::sincronizarParametro($clienteSincronizacion, $parametros, $cuis->id)) {
+                    $errores[] = "Iteración $i: falló la sincronización de parámetros";
                 }
             } catch (\Throwable $e) {
                 $errores[] = "Iteración $i: " . $e->getMessage();
@@ -209,6 +209,20 @@ class SincronizacionCatalogos extends TestCase
         // codigoPuntoVenta = 0
         // resultadoEsperado = LISTADO TOTAL DE MENSAJES DE SERVICIOS
         $this->probarParametrica(0, 'sincronizarListaMensajesServicios');
+    }
+
+    public function testSincronizarCatalogo11()
+    {
+        // codigoPuntoVenta = 1
+        // resultadoEsperado = LISTADO TOTAL DE PRODUCTOS Y SERVICIOS
+        $this->probarSincronizacion(1, 'productos_servicios');
+    }
+
+    public function testSincronizarCatalogo12()
+    {
+        // codigoPuntoVenta = 0
+        // resultadoEsperado = LISTADO TOTAL DE PRODUCTOS Y SERVICIOS
+        $this->probarSincronizacion(0, 'productos_servicios');
     }
 
     public function testSincronizarCatalogo13()
