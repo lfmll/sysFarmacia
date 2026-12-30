@@ -15,12 +15,138 @@ use Tests\TestCase;
 
 class EventoSignificativoTest extends TestCase
 {
-    // Prueba inicial: un solo evento. Si pasa, usar [1, 0], range(1, 7) y 5.
+    // descripcion = CORTE DEL SERVICIO DE INTERNET
+    // cuis = su CUIS
+    // codigoAmbiente = 2
+    // codigoPuntoVenta = 1
+    // cufdEvento = CUFD con el que se generó el evento
+    // codigoSistema = su código de sistema
+    // nit = su NIT
+    // codigoSucursal = 0
+    // codigoMotivoEvento = 1
+    // cufd = su CUFD válido
+    // fechaHoraInicioEvento = fecha de inicio del evento en fomato UTC
+    // fechaHoraFinEvento = fecha de fin del evento en formato UTC
     public function testRegistroEvento1()
     {
         $this->registrarEventos(codigoPuntoVenta: 1, codigoMotivoEvento: 1);
     }
+    
+    // descripcion = CORTE DEL SERVICIO DE INTERNET
+    // cuis = su CUIS
+    // codigoAmbiente = 2
+    // codigoPuntoVenta = 0
+    // cufdEvento = CUFD con el que se generó el evento
+    // codigoSistema = su código de sistema
+    // nit = su NIT
+    // codigoSucursal = 0
+    // codigoMotivoEvento = 1
+    // cufd = su CUFD válido
+    // fechaHoraInicioEvento = fecha de inicio del evento en fomato UTC
+    // fechaHoraFinEvento = fecha de fin del evento en formato UTC
+    public function testRegistroEvento2()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 0, codigoMotivoEvento: 1);
+    }
 
+    // descripcion = INACCESIBILIDAD AL SERVICIO WEB DE LA ADMINISTRACIÓN TRIBUTARIA
+    // cuis = su CUIS
+    // codigoAmbiente = 2
+    // codigoPuntoVenta = 1
+    // cufdEvento = CUFD con el que se generó el evento
+    // codigoSistema = su código de sistema
+    // nit = su NIT
+    // codigoSucursal = 0
+    // codigoMotivoEvento = 2
+    // cufd = su CUFD válido
+    // fechaHoraInicioEvento = fecha de inicio del evento en fomato UTC
+    // fechaHoraFinEvento = fecha de fin del evento en formato UTC
+    public function testRegistroEvento3()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 1, codigoMotivoEvento: 2);
+    }
+
+
+    // descripcion = INACCESIBILIDAD AL SERVICIO WEB DE LA ADMINISTRACIÓN TRIBUTARIA
+    // cuis = su CUIS
+    // codigoAmbiente = 2
+    // codigoPuntoVenta = 0
+    // cufdEvento = CUFD con el que se generó el evento
+    // codigoSistema = su código de sistema
+    // nit = su NIT
+    // codigoSucursal = 0
+    // codigoMotivoEvento = 2
+    // cufd = su CUFD válido
+    // fechaHoraInicioEvento = fecha de inicio del evento en fomato UTC
+    // fechaHoraFinEvento = fecha de fin del evento en formato UTC
+    public function testRegistroEvento4()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 0, codigoMotivoEvento: 2);
+    }
+
+
+    // descripcion = INGRESO A ZONAS SIN INTERNET POR DESPLIEGUE DE PUNTO DE VENTA
+    // cuis = su CUIS
+    // codigoAmbiente = 2
+    // codigoPuntoVenta = 1
+    // cufdEvento = CUFD con el que se generó el evento
+    // codigoSistema = su código de sistema
+    // nit = su NIT
+    // codigoSucursal = 0
+    // codigoMotivoEvento = 3
+    // cufd = su CUFD válido
+    // fechaHoraInicioEvento = fecha de inicio del evento en fomato UTC
+    // fechaHoraFinEvento = fecha de fin del evento en formato UTC
+    public function testRegistroEvento5()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 1, codigoMotivoEvento: 3);
+    }
+
+    public function testRegistroEvento6()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 0, codigoMotivoEvento: 3);
+    }
+
+    public function testRegistroEvento7()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 1, codigoMotivoEvento: 4);
+    }
+
+    public function testRegistroEvento8()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 0, codigoMotivoEvento: 4);
+    }
+
+    public function testRegistroEvento9()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 1, codigoMotivoEvento: 5);
+    }
+
+    public function testRegistroEvento10()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 0, codigoMotivoEvento: 5);
+    }
+
+    public function testRegistroEvento11()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 1, codigoMotivoEvento: 6);
+    }
+
+    public function testRegistroEvento12()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 0, codigoMotivoEvento: 6);
+    }
+
+    public function testRegistroEvento13()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 1, codigoMotivoEvento: 7);
+    }
+
+    public function testRegistroEvento14()
+    {
+        $this->registrarEventos(codigoPuntoVenta: 0, codigoMotivoEvento: 7);
+    }
+    
     public function registrarEventos(int $codigoPuntoVenta, int $codigoMotivoEvento): void
     {
         $empresa = Empresa::first();
@@ -89,7 +215,7 @@ class EventoSignificativoTest extends TestCase
             'cufdEvento' => $cufdEvento->codigo_cufd,
         ]);
         $evento->save();
-        fwrite(STDOUT, PHP_EOL . json_encode($evento->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . PHP_EOL);
+        //fwrite(STDOUT, PHP_EOL . json_encode($evento->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . PHP_EOL);
 
         // 6. Registrar con tu método de producción
         $error = Evento::soapRegistrarEvento($clienteOperaciones, $evento->id);
